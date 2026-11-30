@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user account, verification status, active device lock, E2EE public key, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "phoneNumber": { "type": "string", "description": "Verified E.164 phone number" },
+        "phoneVerified": { "type": "boolean", "description": "Whether phone OTP verification succeeded" },
+        "email": { "type": "string", "description": "Connected email address" },
+        "emailVerified": { "type": "boolean", "description": "Whether email verification succeeded" },
+        "activeDeviceId": { "type": "string", "description": "Unique identifier of the single authorized mobile device" },
+        "activeDeviceName": { "type": "string", "description": "Human-readable name of authorized device" },
+        "deviceLockCodeHash": { "type": "string", "description": "SHA-256 hash of recovery/device-transfer PIN" },
+        "publicKeyBase64": { "type": "string", "description": "Base64 X25519/ECDH public identity key" },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Controls sending read receipts" },
+        "showLastSeen": { "type": "boolean", "description": "Controls visibility of Last Seen" },
+        "deletionPolicy": { "type": "string", "enum": ["NEVER", "ON_LOGOUT", "ON_APP_CLOSE", "ON_LEAVE_CHAT"] },
+        "screenshotAlertDelete": { "type": "boolean", "description": "Delete chat messages when capture event detected" },
+        "biometricLockEnabled": { "type": "boolean", "description": "Require fingerprint lock on app launch" },
+        "notificationsEnabled": { "type": "boolean", "description": "Enable notifications" },
+        "notificationPreviewEnabled": { "type": "boolean", "description": "Show decrypted preview in notifications" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "phoneNumber", "phoneVerified", "email", "emailVerified", "activeDeviceId", "activeDeviceName", "publicKeyBase64", "readReceiptsEnabled", "showLastSeen", "deletionPolicy", "screenshotAlertDelete", "biometricLockEnabled", "notificationsEnabled", "notificationPreviewEnabled", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Hash-keyed phone lookup and real-time online/offline presence entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "phoneHash": { "type": "string", "description": "SHA-256 hex digest of E.164 phone number" },
+        "displayName": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "showLastSeen": { "type": "boolean" },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneHash", "displayName", "publicKeyBase64", "online", "lastSeen", "showLastSeen", "readReceiptsEnabled", "createdAt", "updatedAt"]
+    },
+    "SyncedContact": {
+      "title": "SyncedContact",
+      "description": "User's private matched Sathi Chat contact.",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phoneHash": { "type": "string" },
+        "phoneMasked": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "displayName", "phoneHash", "phoneMasked", "publicKeyBase64", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Conversation thread created only when first message is sent or received.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "uidA": { "type": "string" },
+        "uidB": { "type": "string" },
+        "uidAName": { "type": "string" },
+        "uidBName": { "type": "string" },
+        "uidAPublicKey": { "type": "string" },
+        "uidBPublicKey": { "type": "string" },
+        "lastMessageCiphertext": { "type": "string" },
+        "lastMessageNonce": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "lastMessagePreviewType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "DELETED"] },
+        "firstMessagePendingReply": { "type": "boolean" },
+        "firstMessageId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "uidA", "uidB", "uidAName", "uidBName", "uidAPublicKey", "uidBPublicKey", "lastMessageCiphertext", "lastMessageNonce", "lastMessageSenderId", "lastMessageStatus", "lastMessagePreviewType", "firstMessagePendingReply", "firstMessageId", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message or encrypted media attachment inside a chat.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT"] },
+        "ciphertextBase64": { "type": "string" },
+        "nonceBase64": { "type": "string" },
+        "mediaMimeType": { "type": "string" },
+        "mediaFileName": { "type": "string" },
+        "mediaSizeBytes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "greetingFiveSecRule": { "type": "boolean" },
+        "expiresAtEpochMs": { "type": "integer" },
+        "deletedForAll": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "recipientId", "participantUids", "messageType", "ciphertextBase64", "nonceBase64", "status", "greetingFiveSecRule", "deletedForAll", "createdAt", "updatedAt"]
+    },
+    "DeletionTombstone": {
+      "title": "DeletionTombstone",
+      "description": "Cross-device deletion instruction applied immediately or upon reconnect.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "chatId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["LOGOUT", "FIVE_SEC_TIMEOUT", "CAPTURE_DETECTED", "CHAT_EXIT", "APP_CLOSE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "targetUid", "participantUids", "chatId", "reason", "createdAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC audio/video call signaling document.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "requestedQuality": { "type": "string", "enum": ["4K", "1000p", "700p", "AUDIO"] },
+        "status": { "type": "string", "enum": ["RINGING", "ACCEPTED", "REJECTED", "ENDED", "MISSED"] },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "qualityWarning": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "calleeId", "callerName", "calleeName", "participantUids", "callType", "requestedQuality", "status", "offerSdp", "answerSdp", "qualityWarning", "createdAt", "updatedAt"]
+    },
+    "IceCandidateRecord": {
+      "title": "IceCandidateRecord",
+      "description": "WebRTC ICE candidate exchange entry.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "senderId", "participantUids", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-isolated user account and single-device session record."
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/SyncedContact" },
+      "description": "Owner-isolated matched Sathi Chat contacts."
+    },
+    "/directory/{phoneHash}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Hash-keyed phone lookup and presence record."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Conversation thread between two participants."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "End-to-end encrypted messages and encrypted media attachments."
+    },
+    "/deletion_tombstones/{tombstoneId}": {
+      "schema": { "$ref": "#/entities/DeletionTombstone" },
+      "description": "Deletion instructions synced across devices even when offline."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC call signaling session."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidateRecord" },
+      "description": "WebRTC ICE candidates for a call."
+    }
+  }
+}
