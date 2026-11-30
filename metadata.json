@@ -1,6 +1,0 @@
-{
-  "name": "Sathi Chat",
-  "description": "End-to-end encrypted phone-number-based messaging, secure media sharing, and WebRTC audio/video calling application.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
